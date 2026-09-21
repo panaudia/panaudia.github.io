@@ -559,11 +559,29 @@ function addFloor(floorShadow) {
     helper.material.transparent = true;
     scene.add(helper);
 
-    let helper2 = new THREE.GridHelper(cube_cm, cube_size / 5);
+    let helper2 = new THREE.GridHelper(cube_cm, cube_size / 10);
     helper2.position.y = -EYE_HEIGHT + 1;
     helper2.material.opacity = 0.8;
     helper2.material.transparent = true;
     scene.add(helper2);
+
+    addZones();
+}
+
+// A light disc on the floor for each trigger zone. LASA to three.js on
+// the floor is x → −z and y → −x (lasaToThreejs), in centimetres.
+function addZones() {
+    for (const z of world_elements.zones) {
+        const geometry = new THREE.CircleGeometry(z.r * 100, 64);
+        geometry.rotateX(-Math.PI / 2);
+        const material = new THREE.MeshBasicMaterial({
+            color: z.colour, transparent: true, opacity: world_elements.zoneOpacity,
+            depthWrite: false, side: THREE.DoubleSide,
+        });
+        const disc = new THREE.Mesh(geometry, material);
+        disc.position.set(-z.y * 100, -EYE_HEIGHT + 2, -z.x * 100);
+        scene.add(disc);
+    }
 }
 
 function addControls() {

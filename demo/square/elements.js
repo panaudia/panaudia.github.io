@@ -112,6 +112,10 @@ function getRandomInt(min, max) {
 }
 
 export function addMapCamera(scene, cube_cm, camera) {
+
+
+    console.log("cube_cm: ", cube_cm);
+
     const mapCamera = new THREE.OrthographicCamera(
         -(cube_cm / 2),         // Left
         (cube_cm / 2) + 1,      // Right
@@ -173,9 +177,9 @@ export function adjustCamera(camera) {
 export const defaultMapSize = 260;
 export const backgroundColour = 0xf4f4f4;
 
-// 60 metres across, matching the simple demo page's SVG view so the
+// 80 metres across, matching the simple demo page's SVG view so the
 // two pages share the same audible and visible extent of `main`.
-export const cubeSize = 60;
+export const cubeSize = 80;
 
 export const doShadows = true;
 export const doFog = true;
@@ -186,6 +190,17 @@ export const football = false;
 export const useLabels = true;
 
 export const cursorSize = 80;
+
+// Trigger zones, drawn as discs on the floor: walk in and something
+// starts. In LASA metres, x forward and y left. Kept in step by hand
+// with walsingham's zones.json (francis) and burbage's
+// specs/playlist-zone.json (choir) until the Space describes its own
+// zones.
+export const zones = [
+    {name: 'francis', x: 20, y: -20, r: 7, colour: 0xff6b6b},
+    {name: 'choir', x: 20, y: 20, r: 7, colour: 0x406bff},
+];
+export const zoneOpacity = 0.25;
 
 export const distance = 6000;
 export const fogDistance = 5000;

@@ -182,7 +182,7 @@ function render() {
       // anticlockwise, hence the sign.
       const deg = (-yaw * 180 / Math.PI).toFixed(1);
       // Glyphs are map markers, not to scale: a person draws at 1.5 m
-      // radius so they stay legible in the 60 m view.
+      // radius so they stay legible in the 80 m view.
       const glow = lv > 0 ? `<circle class="glow" r="${(1.86 + 3.0 * lv).toFixed(2)}"></circle>` : '';
       const handle = me ? `<circle class="facing-hit" cy="-2.37" r="1.5"></circle>` : '';
       return `<g class="user${me ? ' me' : ''}"${tint} transform="translate(${x.toFixed(2)} ${y.toFixed(2)})">` +
@@ -225,9 +225,9 @@ spaceView.addEventListener('pointermove', (ev) => {
   const pose = session.myPose;
   if (drag.mode === 'move') {
     // Positions are unbounded in LASA; the clamp just keeps our
-    // circle inside the visible 60 m.
-    pose.x = Math.max(-29.5, Math.min(29.5, wx));
-    pose.y = Math.max(-29.5, Math.min(29.5, wy));
+    // circle inside the visible 80 m.
+    pose.x = Math.max(-39.5, Math.min(39.5, wx));
+    pose.y = Math.max(-39.5, Math.min(39.5, wy));
   } else {
     // Point the caret at the pointer. atan2 keeps yaw in (−π, π].
     pose.yaw = Math.atan2(wy - pose.y, wx - pose.x);
