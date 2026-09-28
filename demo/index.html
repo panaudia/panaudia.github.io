@@ -66,16 +66,57 @@
 
             <div class="space-card">
                 <div class="space-frame">
-                    <svg id="space-view" viewBox="-40 -40 80 80" role="img"
-                         aria-label="Top-down view of the space, 80 metres across: one circle per person">
+                    <svg id="space-view" viewBox="-30 -30 60 60" role="img"
+                         aria-label="Top-down view of the space, 60 metres across: one circle per person">
                         <g class="space-grid">
                             <circle cx="0" cy="0" r="7.5"></circle>
                             <circle cx="0" cy="0" r="15"></circle>
                             <circle cx="0" cy="0" r="22.5"></circle>
                             <circle class="origin" cx="0" cy="0" r="0.3"></circle>
                         </g>
+                        <!-- Trigger zones, as on the 3D page (square/elements.js
+                             zones), kept in step by hand. The view maps LASA
+                             (x, y) to (−y, −x), so a zone at x 15, y 15 draws
+                             at (−15, −15). -->
+                        <g class="space-zones">
+                            <circle class="zone playback" cx="-15" cy="-15" r="7"></circle>
+                            <circle class="zone agent" cx="15" cy="-15" r="7"></circle>
+                            <text x="-15" y="-15">playback</text>
+                            <text x="15" y="-15">agent</text>
+                            <!-- Hunters in the Snow near LASA (20, −20), drawn level
+                                 in the top-right corner, clear of the agent label.
+                                 A map marker, 15 m wide rather than
+                                 the real 1.62 m; shown while its piece plays. -->
+                            <g class="painting" data-piece="hunters" transform="translate(22.3 -23.5)">
+                                <image href="square/images/hunters-in-the-snow.jpg"
+                                       x="-7.5" y="-5.415" width="15" height="10.83"
+                                       preserveAspectRatio="none"></image>
+                                <rect x="-7.5" y="-5.415" width="15" height="10.83"></rect>
+                            </g>
+                        </g>
                         <g id="space-users"></g>
                     </svg>
+                    <!-- What each demo is, shown while it runs (demo.js
+                         showActive): the choir by its piece, the agent by
+                         attrs.kind. -->
+                    <div class="demo-note left" data-piece="singers">
+                        <h3>Playback</h3>
+                        <p>Sixteen singers from one BW64 file with ADM object
+                        metadata. A server-side player joins as an ordinary LASA
+                        client and sends every voice as its own entity, in
+                        lockstep: one connection, one sequence, sample-aligned.
+                        Positions and the walk come from the ADM; the server
+                        renders each voice binaurally for every listener.</p>
+                    </div>
+                    <div class="demo-note right" data-kind="agent">
+                        <h3>Agent</h3>
+                        <p>An ElevenLabs voice agent joins as an entity, summoned
+                        when you enter its zone. It hears its own binaural mix,
+                        speaks from where it stands and moves by local reflexes
+                        (face the speaker, keep a distance) plus LLM tool calls.
+                        The painting's soundscape is a second object-audio piece
+                        on the same player, generated from the image.</p>
+                    </div>
                 </div>
             </div>
 

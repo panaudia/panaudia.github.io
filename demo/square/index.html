@@ -97,6 +97,27 @@
     <span class="node-menu-name" id="node-menu-name"></span>
     <a id="node-menu-ghost" class="pill" href="#">Ghost</a>
 </div>
+<!-- What each demo is, shown bottom right while it runs (world.js
+     showActive): the choir by its piece, the agent by attrs.kind. Same
+     wording as the 2D page's notes. -->
+<div id="demo-notes" class="demo-notes hidden">
+    <div class="demo-note" data-piece="singers">
+        <h3>Playback</h3>
+        <p>Sixteen singers from one BW64 file with ADM object metadata. A
+        server-side player joins as an ordinary LASA client and sends every
+        voice as its own entity, in lockstep: one connection, one sequence,
+        sample-aligned. Positions and the walk come from the ADM; the server
+        renders each voice binaurally for every listener.</p>
+    </div>
+    <div class="demo-note" data-kind="agent">
+        <h3>Agent</h3>
+        <p>An ElevenLabs voice agent joins as an entity, summoned when you
+        enter its zone. It hears its own binaural mix, speaks from where it
+        stands and moves by local reflexes (face the speaker, keep a
+        distance) plus LLM tool calls. The painting's soundscape is a second
+        object-audio piece on the same player, generated from the image.</p>
+    </div>
+</div>
 <div id="audio-controls" class="audio-controls hidden">
     <div class="me-row">
         <span class="me-avatar" id="me-avatar"><span class="me-avatar-inner" id="me-avatar-inner"></span></span>

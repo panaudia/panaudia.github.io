@@ -140,11 +140,40 @@
 .join-card .status.error { color: #a03030; }
 
 .space-frame {
+  position: relative;
   background: var(--paper-tint);
   border: 1px solid var(--line);
   border-radius: 0.6rem;
   overflow: hidden;
 }
+/* A short technical note per demo, in the map's bottom corners while
+   that demo runs. */
+.demo-note {
+  position: absolute;
+  bottom: 0.6rem;
+  width: min(15rem, 46%);
+  padding: 0.55rem 0.7rem;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  font-size: 0.72rem;
+  line-height: 1.4;
+  color: var(--ink-soft);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 1.5s;
+}
+.demo-note.playing { opacity: 0.94; }
+.demo-note.left { left: 0.6rem; }
+.demo-note.right { right: 0.6rem; }
+.demo-note h3 {
+  margin: 0 0 0.2rem;
+  font-family: var(--display);
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--navy);
+}
+.demo-note p { margin: 0; }
 #space-view {
   display: block;
   width: 100%;
@@ -161,6 +190,31 @@
   fill: var(--line);
   stroke: none;
 }
+/* Trigger zones, the same discs and labels as the 3D page's floor
+   and inset map. */
+.space-zones .zone { opacity: 0.25; }
+.space-zones .playback { fill: #406bff; }
+.space-zones .agent { fill: #ff6b6b; }
+.space-zones text {
+  font-family: var(--display);
+  font-size: 2.4px;
+  font-weight: 600;
+  fill: var(--navy);
+  text-anchor: middle;
+  dominant-baseline: central;
+  transform: translateY(-0.3px);
+}
+.space-zones .painting {
+  opacity: 0;
+  transition: opacity 1.5s;
+}
+.space-zones .painting.playing { opacity: 1; }
+.space-zones .painting rect {
+  fill: none;
+  stroke: var(--navy);
+  stroke-width: 0.2;
+}
+
 /* Each glyph takes its colour from --c, set inline from the entity's
    `colour` attr; peers without one draw in the neutral default. */
 .user .glow {
@@ -190,7 +244,12 @@
 .user.me .facing { stroke: var(--c, var(--accent-ink)); }
 .user.me text { font-weight: 600; }
 
-/* Our own circle drags (move) and its caret drags (turn). */
+/* Our own circle drags (move) and its caret drags (turn). Nothing
+   else in the view takes the pointer, so other people, labels, zones
+   and the painting never get in the way of a drag. */
+#space-view * { pointer-events: none; }
+#space-view .user.me .body,
+#space-view .user.me .facing-hit { pointer-events: auto; }
 .user.me { touch-action: none; }
 .user.me .body { cursor: grab; }
 .user.me .facing-hit {

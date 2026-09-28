@@ -177,9 +177,9 @@ export function adjustCamera(camera) {
 export const defaultMapSize = 260;
 export const backgroundColour = 0xf4f4f4;
 
-// 80 metres across, matching the simple demo page's SVG view so the
+// 60 metres across, matching the simple demo page's SVG view so the
 // two pages share the same audible and visible extent of `main`.
-export const cubeSize = 80;
+export const cubeSize = 60;
 
 export const doShadows = true;
 export const doFog = true;
@@ -194,13 +194,32 @@ export const cursorSize = 80;
 // Trigger zones, drawn as discs on the floor: walk in and something
 // starts. In LASA metres, x forward and y left. Kept in step by hand
 // with walsingham's zones.json (francis) and burbage's
-// specs/playlist-zone.json (choir) until the Space describes its own
+// specs/playlist-demo.json (choir) until the Space describes its own
 // zones.
 export const zones = [
-    {name: 'francis', x: 20, y: -20, r: 7, colour: 0xff6b6b},
-    {name: 'choir', x: 20, y: 20, r: 7, colour: 0x406bff},
+    {name: 'francis', x: 15, y: -15, r: 7, colour: 0xff6b6b, label: 'agent'},
+    {name: 'choir', x: 15, y: 15, r: 7, colour: 0x406bff, label: 'playback'},
 ];
 export const zoneOpacity = 0.25;
+
+// Pictures hung in the Space, drawn as flat textured planes. Position
+// is the picture's centre in LASA metres (x forward, y left, z up),
+// facing is the LASA yaw of its front (the way a viewer standing
+// before it would be looking back at it comes from the other side).
+// Sizes are the real canvases. Hunters in the Snow is 117 by 162 cm,
+// oil on oak, and hangs where bruegel's soundscape and walsingham's
+// francis zone put it, facing the origin. A painting with a `piece`
+// shows only while that burbage piece is playing, i.e. while some
+// entity in the roster carries attrs.piece equal to it.
+export const paintings = [
+    {
+        name: 'Hunters in the Snow', image: './images/hunters-in-the-snow.jpg',
+        x: 20, y: -20, z: 1.3, width: 1.62, height: 1.17,
+        facing: Math.atan2(20, -20),
+        piece: 'hunters',
+    },
+];
+export const paintingFadeSeconds = 1.5;
 
 export const distance = 6000;
 export const fogDistance = 5000;

@@ -65,6 +65,7 @@ var clickAdded;
 
 let world_elements;
 let session = null;   // { client, entityId, ctx, mic, capture, player, roster, sync, view, me, ghosted }
+let paintingPlanes = []; // { plane, piece, shown: 0..1, target: 0|1 } per elements.paintings
 
 // Picking spheres with the pointer free (desktop only).
 const clickRaycaster = new THREE.Raycaster();
@@ -258,6 +259,7 @@ async function leave() {
     hideNodeMenu();
     removeAllSpheres();
     nodes = undefined;
+    showPlayingPaintings();
     for (const mesh of meSpheres) { camera.remove(mesh); }
     meSpheres = [];
     showDisconnectedUI();
@@ -274,16 +276,56 @@ function onRosterUpdate() {
     const seen = new Set();
     for (const e of session.roster.snapshot()) {
         if (e.id === session.entityId) { continue; }
-        seen.add(e.id);
         const entity = session.view.entity(e.id);
-        const name = entity?.name ?? e.id;
         const attrs = entity?.attrs;
+        // Only entities with a colour are drawn: people, the choir and
+        // agents carry one; a soundscape's effects (the hunters piece)
+        // do not and are heard without a sphere.
+        if (typeof attrs?.['colour'] !== 'string') { continue; }
+        seen.add(e.id);
+        const name = entity?.name ?? e.id;
         const t = lasaToThreejs(e.pose);
         const position = new THREE.Vector3(t.position.x * 100, t.position.y * 100, t.position.z * 100);
         ensureSphere(e.id, position, t.rotation, e.loudness, name, attrs);
     }
     for (const id of Object.keys(nodes)) {
         if (!seen.has(id)) { removeSphere(id); }
+    }
+    showPlayingPaintings();
+}
+
+// A painting tied to a piece shows while any of that piece's entities
+// is in the roster: burbage adds them when the zone starts the piece
+// and removes them when it stops, so the picture follows the sound
+// without the page knowing about zones.
+function showPlayingPaintings() {
+    const playing = new Set(), kinds = new Set();
+    if (session !== null) {
+        for (const e of session.roster.snapshot()) {
+            const attrs = session.view.entity(e.id)?.attrs;
+            if (typeof attrs?.piece === 'string') { playing.add(attrs.piece); }
+            if (typeof attrs?.kind === 'string') { kinds.add(attrs.kind); }
+        }
+    }
+    for (const p of paintingPlanes) {
+        if (p.piece !== undefined) { p.target = playing.has(p.piece) ? 1 : 0; }
+    }
+    // The demo notes follow the same rule: a piece's note while it
+    // plays, the agent's while one is in the Space.
+    for (const el of document.querySelectorAll('#demo-notes .demo-note')) {
+        const {piece, kind} = el.dataset;
+        el.classList.toggle('playing', (piece !== undefined && playing.has(piece)) || (kind !== undefined && kinds.has(kind)));
+    }
+}
+
+// Fade each painting towards its target, hiding it once fully out.
+function fadePaintings(dt) {
+    const step = dt / world_elements.paintingFadeSeconds;
+    for (const p of paintingPlanes) {
+        if (p.shown === p.target) { continue; }
+        p.shown = p.target > p.shown ? Math.min(p.target, p.shown + step) : Math.max(p.target, p.shown - step);
+        p.plane.material.opacity = p.shown;
+        p.plane.visible = p.shown > 0;
     }
 }
 
@@ -371,6 +413,9 @@ function onJoined() {
     ui.info.style.display = 'none';
     ui.audioControls.classList.remove('hidden');
     isConnected = true;
+    document.getElementById('map-labels').classList.remove('hidden');
+    // The look pad has the bottom right on touch devices.
+    if (!isTouchDevice) { document.getElementById('demo-notes').classList.remove('hidden'); }
     onWindowResize();
 
     if (isTouchDevice) {
@@ -389,6 +434,8 @@ function showDisconnectedUI() {
     ui.connectButton.classList = '';
     ui.side.style.display = 'block';
     ui.audioControls.classList.add('hidden');
+    document.getElementById('map-labels')?.classList.add('hidden');
+    document.getElementById('demo-notes')?.classList.add('hidden');
 
     if (errorMessage !== undefined) {
         ui.errorPara.innerText = errorMessage;
@@ -471,6 +518,7 @@ function init(elements) {
         addControls();
         miniMapSize = world_elements.defaultMapSize;
     }
+    addMapLabels();
 
     window.addEventListener('resize', onWindowResize);
     window.addEventListener("deviceorientation", onDeviceOrientation);
@@ -559,13 +607,62 @@ function addFloor(floorShadow) {
     helper.material.transparent = true;
     scene.add(helper);
 
-    let helper2 = new THREE.GridHelper(cube_cm, cube_size / 10);
+    let helper2 = new THREE.GridHelper(cube_cm, cube_size / 5);
     helper2.position.y = -EYE_HEIGHT + 1;
     helper2.material.opacity = 0.8;
     helper2.material.transparent = true;
     scene.add(helper2);
 
     addZones();
+    addPaintings();
+}
+
+// A textured plane for each picture in elements.paintings. LASA to
+// three.js: x → −z, y → −x, z up → y about the eye, in centimetres. A
+// PlaneGeometry faces three.js +z, which is LASA −x, and a rotation
+// θ about y turns that normal to (sin θ, 0, cos θ); a LASA facing yaw
+// φ is the three.js direction (−sin φ, 0, −cos φ), so θ = φ + π. The
+// plane is two-sided, so the back shows the picture mirrored.
+function addPaintings() {
+    const loader = new THREE.TextureLoader();
+    for (const p of world_elements.paintings) {
+        const texture = loader.load(p.image);
+        texture.colorSpace = THREE.SRGBColorSpace;
+        const geometry = new THREE.PlaneGeometry(p.width * 100, p.height * 100);
+        // Unlit and unfogged: a picture on a wall should read from
+        // across the square, where the fog would otherwise wash it out.
+        const material = new THREE.MeshBasicMaterial({map: texture, side: THREE.DoubleSide, fog: false, transparent: true});
+        const plane = new THREE.Mesh(geometry, material);
+        plane.position.set(-p.y * 100, p.z * 100 - EYE_HEIGHT, -p.x * 100);
+        plane.rotation.y = p.facing + Math.PI;
+        // Tied to a piece: start hidden until the roster shows it playing.
+        const shown = p.piece === undefined ? 1 : 0;
+        material.opacity = shown;
+        plane.visible = shown > 0;
+        paintingPlanes.push({plane, piece: p.piece, shown, target: shown});
+        scene.add(plane);
+    }
+}
+
+// Zone labels on the inset map, as an HTML overlay over the map's
+// square (clipMapCamera: 20 px in from the top right). The map camera
+// looks straight down with LASA +x up the square and LASA −y to the
+// right, so a zone centre sits at left = ½ − y/size, top = ½ − x/size.
+function addMapLabels() {
+    const div = document.createElement('div');
+    div.id = 'map-labels';
+    div.className = 'map-labels hidden';
+    div.style.width = div.style.height = `${miniMapSize}px`;
+    const size = world_elements.cubeSize;
+    for (const z of world_elements.zones) {
+        if (z.label === undefined) { continue; }
+        const span = document.createElement('span');
+        span.textContent = z.label;
+        span.style.left = `${(0.5 - z.y / size) * 100}%`;
+        span.style.top = `${(0.5 - z.x / size) * 100}%`;
+        div.appendChild(span);
+    }
+    document.body.appendChild(div);
 }
 
 // A light disc on the floor for each trigger zone. LASA to three.js on
@@ -822,6 +919,7 @@ function animate() {
     }
 
     animateNodes(time);
+    fadePaintings((time - prevTime) / 1000);
 
     if (session !== null && masterVolume >= 0) {
         if (masterVolume < targetVolume) {

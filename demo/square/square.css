@@ -699,3 +699,70 @@ button:hover {
         font-size: 1.1rem;
     }
 }
+
+/* Zone labels over the inset map (world.js addMapLabels): the box is
+   the map's square, 20 px in from the top right as clipMapCamera
+   draws it, and each label is centred on its zone. */
+.map-labels {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    pointer-events: none;
+    z-index: 1;
+}
+
+.map-labels span {
+    position: absolute;
+    transform: translate(-50%, calc(-50% - 2px));
+    font-family: Quicksand, system-ui, sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--navy);
+    white-space: nowrap;
+    text-shadow: 0 0 3px var(--scene), 0 0 3px var(--scene);
+}
+
+/* Demo notes (bottom right while in the square): a short technical
+   note per demo, the in-world panel's card, fading in while that
+   demo runs. Stacked from the bottom. */
+.demo-notes {
+    position: absolute;
+    right: 20px;
+    bottom: 45px;
+    width: 280px;
+    z-index: 1;
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 8px;
+    pointer-events: none;
+}
+
+.demo-note {
+    padding: 0 14px;
+    max-height: 0;
+    overflow: hidden;
+    background-color: var(--panel);
+    border-radius: var(--panel-radius);
+    color: var(--on-navy);
+    font-size: 13px;
+    line-height: 1.45;
+    opacity: 0;
+    transition: opacity 1.5s, max-height 1.5s, padding 1.5s;
+}
+
+/* A note not showing collapses, so the other drops into the corner. */
+.demo-note.playing {
+    padding: 10px 14px;
+    max-height: 300px;
+    opacity: 1;
+}
+
+.demo-note h3 {
+    margin: 0 0 4px;
+    font-family: Quicksand, sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--on-navy);
+}
+
+.demo-note p { margin: 0; }

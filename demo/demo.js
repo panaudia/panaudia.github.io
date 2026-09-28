@@ -26,6 +26,9 @@ const leaveButton = $('leave');
 const status = $('status');
 const spaceView = $('space-view');
 const spaceUsers = $('space-users');
+// Things shown only while a demo runs: data-piece matches a burbage
+// piece (attrs.piece), data-kind an entity kind such as agent.
+const whileActive = document.querySelectorAll('.space-frame [data-piece], .space-frame [data-kind]');
 const supportNote = $('support-note');
 const swatches = $('swatches');
 
@@ -161,9 +164,15 @@ function level(db) {
 function render() {
   if (!session) return;
   const { roster, view, entityId } = session;
+  showActive(roster, view);
   const users = roster
     .snapshot()
-    .sort((a, b) => (a.id < b.id ? -1 : 1))
+    // Stable order by id, with our own glyph last so it draws on top.
+    .sort((a, b) => (a.id === entityId) - (b.id === entityId) || (a.id < b.id ? -1 : 1))
+    // Only entities with a colour are drawn, as on the 3D page: people,
+    // the choir and agents carry one; a soundscape's effects do not.
+    // We are always drawn, from our local colour.
+    .filter((e) => e.id === entityId || typeof view.entity(e.id)?.attrs?.colour === 'string')
     .map((e) => {
       const entity = view.entity(e.id);
       const name = entity?.name ?? e.id;
@@ -182,7 +191,7 @@ function render() {
       // anticlockwise, hence the sign.
       const deg = (-yaw * 180 / Math.PI).toFixed(1);
       // Glyphs are map markers, not to scale: a person draws at 1.5 m
-      // radius so they stay legible in the 80 m view.
+      // radius so they stay legible in the 60 m view.
       const glow = lv > 0 ? `<circle class="glow" r="${(1.86 + 3.0 * lv).toFixed(2)}"></circle>` : '';
       const handle = me ? `<circle class="facing-hit" cy="-2.37" r="1.5"></circle>` : '';
       return `<g class="user${me ? ' me' : ''}"${tint} transform="translate(${x.toFixed(2)} ${y.toFixed(2)})">` +
@@ -196,6 +205,22 @@ function render() {
         `</g>`;
     });
   spaceUsers.innerHTML = users.join('');
+}
+
+// The painting and the demo notes show while their demo runs: a piece
+// while any of its entities is in the roster (burbage tags them
+// attrs.piece), an agent while one is (attrs.kind), as on the 3D page.
+function showActive(roster, view) {
+  const pieces = new Set(), kinds = new Set();
+  for (const e of roster.snapshot()) {
+    const attrs = view.entity(e.id)?.attrs;
+    if (typeof attrs?.piece === 'string') pieces.add(attrs.piece);
+    if (typeof attrs?.kind === 'string') kinds.add(attrs.kind);
+  }
+  for (const el of whileActive) {
+    const { piece, kind } = el.dataset;
+    el.classList.toggle('playing', (piece !== undefined && pieces.has(piece)) || (kind !== undefined && kinds.has(kind)));
+  }
 }
 
 function escapeHtml(s) {
@@ -225,9 +250,9 @@ spaceView.addEventListener('pointermove', (ev) => {
   const pose = session.myPose;
   if (drag.mode === 'move') {
     // Positions are unbounded in LASA; the clamp just keeps our
-    // circle inside the visible 80 m.
-    pose.x = Math.max(-39.5, Math.min(39.5, wx));
-    pose.y = Math.max(-39.5, Math.min(39.5, wy));
+    // circle inside the visible 60 m.
+    pose.x = Math.max(-29.5, Math.min(29.5, wx));
+    pose.y = Math.max(-29.5, Math.min(29.5, wy));
   } else {
     // Point the caret at the pointer. atan2 keeps yaw in (−π, π].
     pose.yaw = Math.atan2(wy - pose.y, wx - pose.x);
@@ -251,6 +276,7 @@ async function teardown() {
   nameInput.disabled = false;
   swatches.disabled = false;
   spaceUsers.innerHTML = '';
+  for (const el of whileActive) el.classList.remove('playing');
   if (!s) return;
   await s.client.close(); // stops capture, playout, presence and state
   await s.ctx.close();
