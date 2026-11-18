@@ -473,7 +473,7 @@ function init(elements) {
         camera = new THREE.PerspectiveCamera(70, window.innerWidth / window.innerHeight, 1, elements.distance);
     }
 
-    // Eye height is the origin: the floor sits 1 m below, so the pose
+    // Eye height is the origin: the floor sits EYE_HEIGHT below, so the pose
     // we publish has z = 0, the same as the 2D demo page's visitors.
     camera.position.y = 0;
 

@@ -236,7 +236,7 @@ export const zoneOpacity = 0.25;
 export const paintings = [
     {
         name: 'Hunters in the Snow', image: './images/hunters-in-the-snow.jpg',
-        x: 20, y: -20, z: 1.3, width: 1.62, height: 1.17,
+        x: 20, y: -20, z: 1.5, width: 1.62, height: 1.17,
         facing: Math.atan2(20, -20),
         piece: 'hunters',
     },
