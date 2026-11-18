@@ -25,16 +25,30 @@ function skinTexture(team) {
 const DEFAULT_INNER = 0x2f56ee;
 const DEFAULT_OUTER = 0x00bbff;
 
+// A sphere stands for a head, so it is about the size of one: 24 cm
+// across. Everything else about the avatar follows from HEAD_RADIUS.
+export const HEAD_RADIUS = 12;
+const INNER_RADIUS = HEAD_RADIUS * 0.9;
+const LABEL_HEIGHT = HEAD_RADIUS + 10;
+
+// A head is a pixel or less on the minimap, so each avatar also carries
+// a marker that only the map camera sees (layer MAP_LAYER), the size
+// the spheres used to be.
+export const MAP_LAYER = 1;
+const MAP_MARKER_RADIUS = 50;
+const MAP_MARKER_OPACITY = 0.6;
+const GHOST_MAP_MARKER_OPACITY = 0.12;
+
 // The sphere is built once with the default look; styleNode below
 // recolours it in place as the entity's attrs and name arrive.
 export function makeNode() {
 
-    const geometry = new THREE.SphereGeometry(50, 32, 16);
+    const geometry = new THREE.SphereGeometry(HEAD_RADIUS, 32, 16);
     const skin = skinTexture("mask");
     const material = new THREE.MeshStandardMaterial({color: DEFAULT_OUTER, transparent: true, opacity: 0.4, map: skin, side: THREE.DoubleSide});
     const sphere = new THREE.Mesh(geometry, material);
 
-    const geometry2 = new THREE.SphereGeometry(45, 32, 16);
+    const geometry2 = new THREE.SphereGeometry(INNER_RADIUS, 32, 16);
     const material2 = new THREE.MeshStandardMaterial({color: DEFAULT_INNER, transparent: true, opacity: 0.2});
     const sphere2 = new THREE.Mesh(geometry2, material2);
     sphere2.renderOrder = -1;
@@ -46,9 +60,14 @@ export function makeNode() {
     group.add(sphere);
     group.add(sphere2);
 
+    const mapMat = new THREE.MeshBasicMaterial({color: DEFAULT_INNER, transparent: true, opacity: MAP_MARKER_OPACITY});
+    const marker = new THREE.Mesh(new THREE.SphereGeometry(MAP_MARKER_RADIUS, 16, 8), mapMat);
+    marker.layers.set(MAP_LAYER);
+    group.add(marker);
+
     const label = addLabel(group, '');
 
-    return {obj: group, outerMat: material, mat: material2, label};
+    return {obj: group, outerMat: material, mat: material2, mapMat, label};
 }
 
 // Attrs are the entity's base-profile attributes (strings). Visitors
@@ -63,6 +82,7 @@ export function styleNode(node, name, attrs) {
     }
     node.mat.color.setHex(inner);
     node.outerMat.color.setHex(outer);
+    node.mapMat.color.setHex(inner);
     node.label.element.textContent = name ?? '';
 }
 
@@ -76,6 +96,7 @@ export function ghostNode(node, ghosted) {
     node.ghosted = ghosted;
     node.outerMat.opacity = ghosted ? GHOST_OUTER_OPACITY : OUTER_OPACITY;
     if (ghosted) { node.mat.opacity = GHOST_INNER_OPACITY; }
+    node.mapMat.opacity = ghosted ? GHOST_MAP_MARKER_OPACITY : MAP_MARKER_OPACITY;
     node.label.element.classList.toggle('ghost', ghosted);
 }
 
@@ -89,7 +110,7 @@ function addLabel(node, name) {
     labelDiv.textContent = name ?? '';
 
     const label = new CSS2DObject(labelDiv);
-    label.position.set(0, 80, 0);
+    label.position.set(0, LABEL_HEIGHT, 0);
     label.center.set(0.5, 0.5);
     node.add(label);
     label.layers.set(0);
@@ -124,6 +145,7 @@ export function addMapCamera(scene, cube_cm, camera) {
         -5000,                  // Near
         1000);                  // Far
 
+    mapCamera.layers.enable(MAP_LAYER);
     mapCamera.up = new THREE.Vector3(0, 0, -1);
     mapCamera.lookAt(new THREE.Vector3(0, -1, 0));
     scene.add(mapCamera);

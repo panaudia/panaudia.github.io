@@ -51,7 +51,7 @@ let masterVolume = -1;     // playout level while fading in, -1 when not joined
 let targetVolume = 1.0;    // the slider
 let micMuted = false;
 let cube_cm;
-const EYE_HEIGHT = 100; // cm above the floor; the camera rides at y = 0
+const EYE_HEIGHT = 160; // cm above the floor; the camera rides at y = 0
 
 let errorMessage;
 let prevTime = performance.now();
