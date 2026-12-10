@@ -102,7 +102,9 @@ async function join() {
     url: SPACE_URL,
     spaceId: SPACE_ID,
     clientId,
-    entities: [{ id: entityId, name }],
+    // redundancy 1: every packet, both ways, also carries the frame
+    // before it, so a single lost packet is repaired, not concealed.
+    entities: [{ id: entityId, name, redundancy: 1 }],
     serverCertificateHashBase64: CERT_HASH,
     debug: params.has('debug'),
     onClosed: (info) => {
